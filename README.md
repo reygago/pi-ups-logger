@@ -312,6 +312,10 @@ To update after changing the scripts: `git pull`, then
 - **High mains voltage causes switchovers.** This UPS switches to battery for a few minutes when
   the mains reaches about 140 V. They appear in the history as *High input voltage*.
 
+## Credits
+
+This project was written together with AI assistants (Claude and ChatGPT).
+
 ## License
 
 [MIT](LICENSE). `chart.umd.js` is [Chart.js](https://www.chartjs.org/), which has its own
