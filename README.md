@@ -1,5 +1,20 @@
 # pi-ups-logger
 
+## Motivation
+
+I bought a TS Shara UPS (no-break) to protect my computer from power cuts at home. Soon it
+was beeping and switching to battery several times a day, even when the air fryer or the pool
+pump was turned on. To find out what was going on, I connected the UPS's USB port to an old
+Raspberry Pi 3 and started logging its readings.
+
+The logs showed the problem was the mains itself: the voltage kept rising to around 140 V
+and above, and each time the UPS switched to battery to protect the computer. With that data
+I called the power company, which sent a crew the same day. They found the problem affects the
+whole street. This repository is the monitor that came out of it, cleaned up so anyone can
+build one. More in the [original post](https://lnkd.in/p/gX8aBEDq) (in Portuguese).
+
+## What this is
+
 Turn a Raspberry Pi into a small, always-on monitor for a UPS (no-break). The Pi reads the
 UPS over USB every 2 seconds, keeps one CSV log per day, and serves a dashboard on your
 local network with voltages, battery charge and a history of every time the UPS ran on
