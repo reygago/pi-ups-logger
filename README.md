@@ -266,6 +266,7 @@ pi-ups-logger/
 ├── ups_daily_report.py    daily log check and discharge history
 ├── chart.umd.js           Chart.js 4.4.9 (MIT license), served by the dashboard
 ├── install.sh             installs and starts the services
+├── LICENSE                MIT license
 ├── systemd/               service and timer units (templates used by install.sh)
 ├── nut/                   NUT configuration for the TS Shara
 └── docs/dashboard.png     screenshot
@@ -310,3 +311,8 @@ To update after changing the scripts: `git pull`, then
   `battery.charge.low` limit (see `man ups.conf`). This project does not do it.
 - **High mains voltage causes switchovers.** This UPS switches to battery for a few minutes when
   the mains reaches about 140 V. They appear in the history as *High input voltage*.
+
+## License
+
+[MIT](LICENSE). `chart.umd.js` is [Chart.js](https://www.chartjs.org/), which has its own
+MIT license, kept in the file's header.
