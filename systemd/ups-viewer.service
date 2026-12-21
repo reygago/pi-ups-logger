@@ -1,0 +1,12 @@
+[Unit]
+Description=UPS web dashboard on port 8080
+After=network.target
+
+[Service]
+User=@USER@
+ExecStart=/usr/bin/python3 @DIR@/ups_viewer.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

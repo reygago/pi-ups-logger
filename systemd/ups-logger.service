@@ -1,0 +1,13 @@
+[Unit]
+Description=UPS CSV logger (reads the UPS through NUT every 2 s)
+Wants=nut-server.service
+After=nut-server.service
+
+[Service]
+User=@USER@
+ExecStart=@DIR@/ups_logger.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

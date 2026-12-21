@@ -1,0 +1,8 @@
+[Unit]
+Description=UPS daily log check and discharge history
+
+[Service]
+Type=oneshot
+User=@USER@
+Nice=10
+ExecStart=/usr/bin/python3 @DIR@/ups_daily_report.py

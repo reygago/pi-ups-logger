@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the UPS daily report after midnight
+
+[Timer]
+OnCalendar=*-*-* 00:10:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
