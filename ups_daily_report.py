@@ -4,10 +4,11 @@
 Run once a day (by ups-report.timer) shortly after midnight. Checks every
 finished day's log that is not in the report yet, finds the times the UPS ran
 on battery, and writes everything to ~/ups_logs/ups_report.json, which
-ups_viewer.py serves without reading the logs itself.
+ups_viewer.py serves without reading the logs itself. Then deletes daily logs
+older than KEEP_MONTHS months; their log check and discharges stay in the report.
 
   ups_daily_report.py            check new finished days
-  ups_daily_report.py --rebuild  check every finished day again
+  ups_daily_report.py --rebuild  check every remaining log again
 """
 import csv
 import glob
@@ -29,6 +30,7 @@ FULL_BATTERY_VOLTAGE = 27.0   # battery voltage on mains when the battery is ful
 DISCHARGE_MIN_SECONDS = 60    # shorter stretches on battery are only counted, not listed
 DISCHARGE_GAP_SECONDS = 60    # a logging gap this long ends a discharge
 SAG_WINDOW_SECONDS = 60       # time after switching to battery used to measure voltage sag
+KEEP_MONTHS = 6               # daily logs older than this are deleted (after they are in the report)
 
 
 def parse_number(value):
@@ -234,6 +236,37 @@ def load_report():
     return None
 
 
+def months_before(day, months):
+    month_index = day.year * 12 + day.month - 1 - months
+    year, month = divmod(month_index, 12)
+    month += 1
+    for day_of_month in range(day.day, 0, -1):
+        try:
+            return date(year, month, day_of_month)
+        except ValueError:
+            continue
+
+
+def delete_old_logs(logs, report, today):
+    """Delete logs older than KEEP_MONTHS months, but only days the report already has."""
+    cutoff = months_before(today, KEEP_MONTHS)
+    deleted = 0
+    for day, path in sorted(logs.items()):
+        if day >= cutoff or day.isoformat() not in report["days"]:
+            continue
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            print(f"Could not delete {path}: {error}", file=sys.stderr)
+            continue
+        deleted += 1
+        print(f"Deleted {os.path.basename(path)} (older than {KEEP_MONTHS} months)")
+    if deleted:
+        print(f"{deleted} old log(s) deleted; logs from {cutoff} on are kept")
+
+
 def main():
     rebuild = "--rebuild" in sys.argv[1:]
     today = date.today()
@@ -244,18 +277,27 @@ def main():
             logs[day] = path
     days = sorted(logs)
 
-    report = None if rebuild else load_report()
-    if report is None:
+    report = load_report()
+    if report is None or rebuild:
+        old = report
         report = {"days": {}, "events": [], "short_starts": {}}
+        if old and days:
+            # Keep what the report knows about days whose logs were already deleted.
+            first = days[0].isoformat()
+            report["days"] = {day: check for day, check in old["days"].items() if day < first}
+            report["events"] = [event for event in old["events"] if event["start"][:10] < first]
+            report["short_starts"] = {day: count for day, count in old.get("short_starts", {}).items() if day < first}
         todo = days
     else:
         new = [day for day in days if day.isoformat() not in report["days"]]
-        if not new:
-            print("No new finished days to check.")
-            return
         # Re-check the day before the first new day too, so a discharge that ran past midnight is joined up.
-        earlier = [day for day in days if day < new[0]]
+        earlier = [day for day in days if new and day < new[0]]
         todo = ([earlier[-1]] if earlier else []) + new
+
+    if not todo:
+        print("No new finished days to check.")
+        delete_old_logs(logs, report, today)
+        return
 
     rows = []
     for day in todo:
@@ -282,6 +324,7 @@ def main():
         json.dump(report, file, indent=1, allow_nan=False)
     os.replace(temporary, REPORT_PATH)
     print(f"{len(events)} discharges found in {len(todo)} day(s); report written to {REPORT_PATH}")
+    delete_old_logs(logs, report, today)
 
 
 if __name__ == "__main__":

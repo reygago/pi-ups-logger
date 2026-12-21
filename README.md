@@ -34,7 +34,7 @@ configuration adjusted for it.
 |---|---|---|---|
 | Logger | `ups_logger.sh` | `ups-logger.service` | Asks NUT for the UPS status every 2 s and appends a line to `~/ups_logs/ups_YYYY-MM-DD.csv` |
 | Dashboard | `ups_viewer.py` | `ups-viewer.service` | Web page on port 8080: chart of input/output voltage and battery charge per day, daily stats, log check, discharge history |
-| Daily report | `ups_daily_report.py` | `ups-report.timer` (every day at 00:10) | Checks the previous day's log for gaps and bad rows, finds every period on battery, and saves the results to `~/ups_logs/ups_report.json` so the dashboard loads quickly |
+| Daily report | `ups_daily_report.py` | `ups-report.timer` (every day at 00:10) | Checks the previous day's log for gaps and bad rows, finds every period on battery, and saves the results to `~/ups_logs/ups_report.json` so the dashboard loads quickly. Then deletes daily logs older than 6 months |
 
 Each CSV line has: `Timestamp, Status, Input_Voltage, Output_Voltage, Battery_Charge,
 Battery_Voltage, Load_Percent, Temp_C`.
@@ -245,6 +245,7 @@ Open <http://ups-pi.local:8080> in a browser on any device on the same network.
 - **Stats**: lowest, highest and average input voltage; how many times the UPS switched to
   battery; the lowest battery charge.
 - **Log check**: for finished days, how much of the day was logged, gaps, and any bad rows.
+  The date list only shows the last 6 months, the logs that are kept.
 - **Chart**: input voltage (blue), output voltage (green) and battery charge (yellow, on the
   right axis). The dashed red line marks 140 V. Breaks in a line are periods with no
   readings.
@@ -275,11 +276,11 @@ Data written on the Pi, in `~/ups_logs/`:
 - `ups_YYYY-MM-DD.csv`: one log per day, about 41,000 lines and 2 MB.
 - `ups_report.json`: the log check and discharge history, rewritten every night.
 
-The logs are never deleted automatically. To keep, for example, the last 365 days:
-
-```bash
-find ~/ups_logs -name 'ups_*.csv' -mtime +365 -delete
-```
+The daily report deletes daily logs that are more than 6 months old, so the logs take at most
+about 400 MB. It only deletes a day that is already in `ups_report.json`, and that day's log
+check and discharges stay in the report, so the discharge history keeps going back further
+than the logs. To keep logs for a different time, change `KEEP_MONTHS` at the top of
+`ups_daily_report.py`.
 
 ## Maintenance and troubleshooting
 
