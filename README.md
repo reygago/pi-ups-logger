@@ -18,8 +18,8 @@ configuration adjusted for it.
 
 - [What it does](#what-it-does)
 - [What you need](#what-you-need)
-- [1. Prepare the SD card (headless)](#1-prepare-the-sd-card-headless)
-- [2. Connect everything and log in](#2-connect-everything-and-log-in)
+- [1. Write Raspberry Pi OS to the SD card](#1-write-raspberry-pi-os-to-the-sd-card)
+- [2. Start the Pi and connect to it](#2-start-the-pi-and-connect-to-it)
 - [3. Install and configure NUT](#3-install-and-configure-nut)
 - [4. Check the UPS with `upsc`](#4-check-the-ups-with-upsc)
 - [5. Install the logger, dashboard and daily report](#5-install-the-logger-dashboard-and-daily-report)
@@ -53,36 +53,39 @@ This project only **monitors**. It does not shut the Pi down when the battery ru
 | Network | Ethernet cable or Wi-Fi, so you can reach the Pi from your computer |
 | A computer with an SD card reader | To write the operating system onto the card |
 
-## 1. Prepare the SD card (headless)
+## 1. Write Raspberry Pi OS to the SD card
 
-"Headless" means you never connect a screen or keyboard to the Pi: you set everything up
-before the first boot and then log in over the network.
+You prepare the card on your own computer with **Raspberry Pi Imager**. It downloads the
+Raspberry Pi OS image, writes it to the card, and sets up your user, remote access (SSH) and
+Wi-Fi at the same time. After that you only need to put the card in the Pi and connect to it
+over the network.
 
-1. Download **Raspberry Pi Imager** for your computer from
+1. On your computer, download **Raspberry Pi Imager** from
    <https://www.raspberrypi.com/software/> and install it.
 2. Insert the microSD card into your computer and open Raspberry Pi Imager.
-3. Choose:
+3. Choose what to write:
    - **Device**: your Pi model (for example *Raspberry Pi 3*).
    - **Operating system**: *Raspberry Pi OS (other)* → **Raspberry Pi OS Lite (64-bit)**.
-     Lite has no desktop, which is all this needs.
+     Lite has no desktop, which is all this needs. Imager downloads the image for you.
    - **Storage**: your microSD card. Everything on it will be erased.
-4. When Imager offers to **customise the OS settings**, accept and fill in:
+4. When Imager asks whether to **customise the OS settings**, say yes and fill in:
    - **Hostname**: for example `ups-pi`. You will reach the Pi as `ups-pi.local`.
-   - **Username and password**: choose your own; you will log in with them.
-   - **Wi-Fi**: network name, password and your country, unless you use an Ethernet cable.
+   - **Username and password**: the account you will use to log in remotely.
+   - **Wi-Fi** (only if the Pi will not use an Ethernet cable): network name, password and
+     your country.
    - **Locale**: your time zone. Log times use the Pi's clock, so this matters.
-   - **SSH** (on the *Services* or *Remote access* page): turn it on, with password
-     login or, better, your public key.
-5. Write the card, wait for Imager to verify it, then eject it.
+   - **SSH** (on the *Services* or *Remote access* page): turn it on, so you can log in
+     remotely. Choose password login, or add your public key if you use SSH keys.
+5. Write the card. Wait until Imager has finished writing and verifying it, then eject it.
 
-## 2. Connect everything and log in
+## 2. Start the Pi and connect to it
 
 1. Put the microSD card in the Pi.
 2. Connect the USB data cable from the UPS to one of the Pi's USB ports.
-3. Connect the Ethernet cable, if you use one.
+3. Connect the Ethernet cable, if you use one instead of Wi-Fi.
 4. Plug the Pi's power supply into a UPS outlet. The Pi starts up; the first boot takes a
-   few minutes.
-5. From your computer, log in (use your hostname and username):
+   few minutes while it applies the settings from Imager.
+5. From your computer, log in with the hostname and username you chose:
 
    ```bash
    ssh your-user@ups-pi.local
